@@ -1,10 +1,15 @@
 import sqlite3
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, 'semana_deportiva.db')
 
 def crear_base_de_datos():
-    conexion = sqlite3.connect("semana_deportiva.db")
+    conexion = sqlite3.connect(DB_PATH)
     cursor = conexion.cursor()
+    cursor.execute("PRAGMA foreign_keys = ON")
 
-    # Tabla de inscripciones
+    # Tabla de inscripciones con restricción UNIQUE(cedula, deporte)
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS inscripciones (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -12,23 +17,24 @@ def crear_base_de_datos():
             cedula TEXT NOT NULL,
             nivel TEXT NOT NULL,
             deporte TEXT NOT NULL,
-            fecha TEXT DEFAULT ''
+            fecha TEXT DEFAULT '',
+            UNIQUE(cedula, deporte)
         )
     ''')
 
-    # Tabla: Deportes (Catálogo)
+    # Tabla: Deportes (Catálogo) con nombre UNIQUE
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS deportes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nombre TEXT NOT NULL
+            nombre TEXT UNIQUE NOT NULL
         )
     ''')
 
-    # Tabla: Niveles/Grados (Catálogo)
+    # Tabla: Niveles/Grados (Catálogo) con nombre UNIQUE
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS niveles (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nombre TEXT NOT NULL
+            nombre TEXT UNIQUE NOT NULL
         )
     ''')
 
@@ -58,7 +64,17 @@ def crear_base_de_datos():
         )
     ''')
 
-    # Migraciones en caliente si la tabla ya existía
+    # Tabla: Configuración del Sistema
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS configuracion (
+            clave TEXT PRIMARY KEY,
+            valor TEXT
+        )
+    ''')
+    cursor.execute("INSERT OR IGNORE INTO configuracion (clave, valor) VALUES ('cronograma_publicado', '0')")
+    cursor.execute("INSERT OR IGNORE INTO configuracion (clave, valor) VALUES ('inscripciones_abiertas', '1')")
+
+    # Migraciones en caliente si la tabla cronogramas ya existía
     cursor.execute("PRAGMA table_info(cronogramas)")
     columnas = [info[1] for info in cursor.fetchall()]
     if 'ganador' not in columnas:
@@ -68,9 +84,14 @@ def crear_base_de_datos():
     if 'etapa' not in columnas:
         cursor.execute("ALTER TABLE cronogramas ADD COLUMN etapa TEXT DEFAULT ''")
 
+    # Índices únicos para blindar catálogos y evitar duplicados
+    cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_deportes_nombre ON deportes(nombre)")
+    cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_niveles_nombre ON niveles(nombre)")
+    cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_inscripcion_cedula_deporte ON inscripciones(cedula, deporte)")
+
     conexion.commit()
     conexion.close()
-    print("¡Base de datos actualizada con todas las tablas y columnas necesarias!")
+    print("¡Base de datos actualizada con todas las tablas, restricciones y columnas necesarias!")
 
 if __name__ == '__main__':
     crear_base_de_datos()

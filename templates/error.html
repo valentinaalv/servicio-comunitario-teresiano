@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ codigo }} — {{ titulo }} | U.E.P. Teresiano La Castellana</title>
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='logo_teresiano.jpg') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              teresiano: {
+                cobalt: '#0F5298',
+                deep: '#0B1F3A',
+                electric: '#2563EB',
+                sky: '#0EA5E9',
+                bronze: '#9A6B3F',
+                sand: '#FAF6F1',
+              }
+            }
+          }
+        }
+      }
+    </script>
+</head>
+<body class="bg-[#F5F7FA] min-h-screen flex flex-col antialiased selection:bg-blue-500/20 selection:text-[#0F5298] relative overflow-hidden">
+
+    <!-- Ambient Mesh Gradient Blobs -->
+    <div class="absolute top-10 left-1/4 w-96 h-96 bg-sky-400/25 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-10 right-1/4 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Header institucional sutil -->
+    <header class="p-6 flex items-center justify-between max-w-md mx-auto w-full relative z-10">
+        <a href="/" class="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-[#0F5298] transition-colors group">
+            <svg class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            <span>Volver al Portal</span>
+        </a>
+    </header>
+
+    <!-- Tarjeta de Error -->
+    <main class="flex-1 flex items-center justify-center px-4 pb-16 relative z-10">
+        <div class="w-full max-w-md animate-fadeInUp text-center">
+            <div class="card-elevated p-8 sm:p-10 rounded-3xl">
+                
+                <!-- Badge del código -->
+                <div class="w-16 h-16 mx-auto mb-5 rounded-3xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0F5298] shadow-xs">
+                    {% if codigo == 404 %}
+                    <svg class="w-8 h-8 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    {% else %}
+                    <svg class="w-8 h-8 text-rose-600" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                    </svg>
+                    {% endif %}
+                </div>
+
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-black bg-slate-100 text-slate-700 border border-slate-200 mb-3">
+                    Código de Estado: {{ codigo }}
+                </span>
+
+                <h1 class="text-2xl font-black text-[#0B1F3A] tracking-tight mb-2">
+                    {{ titulo }}
+                </h1>
+
+                <p class="text-xs text-[#0F5298] font-bold uppercase tracking-wider mb-4">
+                    U.E.P. Teresiano La Castellana
+                </p>
+
+                <p class="text-sm text-slate-500 leading-relaxed mb-8 font-medium">
+                    {{ descripcion }}
+                </p>
+
+                <div class="space-y-2.5">
+                    <a href="/"
+                       class="w-full py-3 px-4 rounded-2xl font-black text-white text-sm bg-gradient-to-r from-[#0F5298] via-[#2563EB] to-[#0EA5E9] hover:opacity-95 shadow-lg shadow-blue-600/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        <span>Ir al Portal de Inscripción</span>
+                    </a>
+
+                    <a href="/login"
+                       class="w-full py-2.5 px-4 rounded-2xl font-bold text-slate-700 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Acceso Docente Administrativo</span>
+                    </a>
+                </div>
+
+                <div class="mt-8 pt-5 border-t border-slate-100 text-center">
+                    <p class="text-[11px] text-slate-400 font-medium">
+                        Semana Deportiva 2026 • Coordinación de Educación Física y Deporte
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-5 text-center text-xs text-slate-400 font-medium relative z-10">
+        Semana Deportiva — U.E.P. Teresiano La Castellana — 2026
+    </footer>
+</body>
+</html>

@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Acceso al panel docente del sistema de gestion deportiva de la U.E.P. Teresiano La Castellana.">
+    <meta name="description" content="Acceso al panel docente del sistema de gestión deportiva de la U.E.P. Teresiano La Castellana.">
     <title>Acceso Docente — Semana Deportiva</title>
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='logo_teresiano.jpg') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script>
@@ -12,17 +13,13 @@
         theme: {
           extend: {
             colors: {
-              navy: {
-                50: '#f0f4f8',
-                100: '#d9e2ec',
-                200: '#bcccdc',
-                300: '#9fb3c8',
-                400: '#829ab1',
-                500: '#627d98',
-                600: '#486581',
-                700: '#334e68',
-                800: '#1e3a5f',
-                900: '#102a43',
+              teresiano: {
+                cobalt: '#0F5298',
+                deep: '#0B1F3A',
+                electric: '#2563EB',
+                sky: '#0EA5E9',
+                bronze: '#9A6B3F',
+                sand: '#FAF6F1',
               }
             }
           }
@@ -30,32 +27,37 @@
       }
     </script>
 </head>
-<body class="bg-slate-50 min-h-screen flex flex-col antialiased">
+<body class="bg-[#F5F7FA] min-h-screen flex flex-col antialiased selection:bg-blue-500/20 selection:text-[#0F5298] relative overflow-hidden">
 
-    <!-- Header link -->
-    <header class="p-5 flex items-center justify-between max-w-lg mx-auto w-full">
+    <!-- Ambient Mesh Gradient Blobs -->
+    <div class="absolute top-10 left-1/4 w-96 h-96 bg-sky-400/25 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-10 right-1/4 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/2 left-1/3 w-80 h-80 bg-purple-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Enlace superior de retorno -->
+    <header class="p-6 flex items-center justify-between max-w-md mx-auto w-full relative z-10">
         <a href="/" id="login-back-link"
-           class="text-xs font-semibold text-slate-400 hover:text-navy-700 transition flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+           class="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-[#0F5298] transition-colors group">
+            <svg class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
-            Volver al Portal
+            <span>Volver al Portal Público</span>
         </a>
     </header>
 
-    <!-- Login card -->
-    <main class="flex-1 flex items-center justify-center px-4 pb-16">
+    <!-- Tarjeta de Login Central Glassmorphism -->
+    <main class="flex-1 flex items-center justify-center px-4 pb-16 relative z-10">
         <div class="w-full max-w-sm animate-fadeInUp">
 
-            <!-- Flash messages -->
+            <!-- Mensajes Flash -->
             {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
             <div class="mb-5 space-y-2">
                 {% for category, message in messages %}
-                <div class="flex items-center gap-2.5 p-3.5 rounded-lg text-sm font-medium border animate-fadeIn
-                    {% if category == 'success' %} bg-emerald-50 border-emerald-200 text-emerald-800
-                    {% elif category == 'info' %} bg-blue-50 border-blue-200 text-blue-800
-                    {% else %} bg-rose-50 border-rose-200 text-rose-800 {% endif %}">
+                <div class="flex items-center gap-2.5 p-3.5 rounded-2xl text-xs sm:text-sm font-semibold border animate-fadeIn shadow-xs glass-card
+                    {% if category == 'success' %} border-emerald-200 text-emerald-800
+                    {% elif category == 'info' %} border-blue-200 text-blue-800
+                    {% else %} border-rose-200 text-rose-800 {% endif %}">
                     <span class="shrink-0">
                         {% if category == 'success' %}
                         <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -71,70 +73,68 @@
                         </svg>
                         {% endif %}
                     </span>
-                    <span class="flex-1 text-xs">{{ message }}</span>
-                    <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600">&times;</button>
+                    <span class="flex-1">{{ message }}</span>
+                    <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>
                 </div>
                 {% endfor %}
             </div>
             {% endif %}
             {% endwith %}
 
-            <div class="bg-white rounded-lg border border-slate-200 shadow-sm p-8">
+            <div class="card-elevated p-8 sm:p-9 rounded-3xl">
                 <div class="text-center mb-7">
-                    <!-- Lock/Shield SVG icon -->
-                    <div class="w-14 h-14 mx-auto mb-4 rounded-lg bg-navy-50 border border-navy-100 flex items-center justify-center">
-                        <svg class="w-6 h-6 text-navy-700" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                        </svg>
+                    <!-- Escudo Institucional Oficial del Colegio Teresiano -->
+                    <div class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-white border border-slate-200/80 shadow-md p-2 flex items-center justify-center">
+                        <img src="{{ url_for('static', filename='logo_teresiano.jpg') }}" alt="Escudo Colegio Teresiano La Castellana" class="w-full h-full object-contain">
                     </div>
-                    <h1 class="text-xl font-extrabold text-slate-900 tracking-tight" id="login-title">Acceso Docente</h1>
-                    <p class="text-xs text-navy-700 font-semibold tracking-wide uppercase mt-1">U.E.P. Teresiano La Castellana</p>
-                    <p class="text-xs text-slate-400 mt-2">Ingresa con tus credenciales administrativas.</p>
+                    <h1 class="text-2xl font-black text-[#0B1F3A] tracking-tight" id="login-title">Acceso Docente</h1>
+                    <p class="text-xs text-[#0F5298] font-bold tracking-wider uppercase mt-1">U.E.P. Teresiano La Castellana</p>
+                    <p class="text-xs text-slate-400 mt-2 font-medium">Ingresa con tus credenciales administrativas.</p>
                 </div>
 
                 <form method="POST" action="/login" class="space-y-4" id="login-form">
                     <div>
-                        <label for="username" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Usuario</label>
+                        <label for="username" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Usuario</label>
                         <div class="relative">
                             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                             </svg>
                             <input type="text" id="username" name="username" required autofocus placeholder="Ingresa tu usuario"
-                                   class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-navy-800/20 focus:border-navy-700 focus:bg-white text-sm transition">
+                                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/80 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white text-sm transition font-medium">
                         </div>
                     </div>
                     <div>
-                        <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Contraseña</label>
+                        <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Contraseña</label>
                         <div class="relative">
                             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                             </svg>
                             <input type="password" id="password" name="password" required placeholder="Ingresa tu contraseña"
-                                   class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-navy-800/20 focus:border-navy-700 focus:bg-white text-sm transition">
+                                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/80 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white text-sm transition font-medium">
                         </div>
                     </div>
                     <button type="submit" id="btn-login-submit"
-                            class="w-full py-3 rounded-lg font-bold text-white text-sm bg-navy-800 hover:bg-navy-900 shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
-                        Ingresar al Panel
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            class="w-full py-3 rounded-2xl font-black text-white text-sm bg-gradient-to-r from-[#0F5298] via-[#2563EB] to-[#0EA5E9] hover:opacity-95 shadow-lg shadow-blue-600/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Ingresar al Centro de Control</span>
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                         </svg>
                     </button>
                 </form>
 
                 <div class="mt-6 pt-5 border-t border-slate-100 text-center">
-                    <p class="text-xs text-slate-400 flex items-center justify-center gap-1.5">
+                    <p class="text-xs text-slate-400 flex items-center justify-center gap-1.5 font-medium">
                         <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        ¿Necesitas soporte? Contacta a la coordinación deportiva.
+                        <span>Coordinación de Educación Física y Deporte</span>
                     </p>
                 </div>
             </div>
         </div>
     </main>
 
-    <footer class="py-5 text-center text-xs text-slate-400">
+    <footer class="py-5 text-center text-xs text-slate-400 font-medium relative z-10">
         Semana Deportiva — U.E.P. Teresiano La Castellana — 2026
     </footer>
 </body>

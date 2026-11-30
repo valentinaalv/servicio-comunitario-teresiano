@@ -2,15 +2,23 @@ from flask import Flask, render_template, request, redirect, session, flash, Res
 import sqlite3
 import csv
 import io
+import os
 import random
 import re
 import unicodedata
 from datetime import datetime
+from werkzeug.security import generate_password_hash, check_password_hash
+
+# Ruta base del proyecto (compatible con PythonAnywhere y cualquier hosting)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, 'semana_deportiva.db')
 
 app = Flask(__name__)
-app.secret_key = 'clave_secreta_super_segura'
+app.secret_key = os.environ.get('SECRET_KEY', 'clave_secreta_teresiano_2026_produccion')
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 
-CUPO_MAXIMO = 30
+CUPO_MAXIMO = 50
 
 ICONOS = {
     'Fútbol Sala': '⚽', 'Fútbol': '⚽', 'Baloncesto': '🏀',
@@ -139,12 +147,29 @@ NORMALIZACION_NIVELES = {
 # FUNCIONES DE APOYO Y VALIDACIÓN
 # ============================================================
 def get_db():
-    con = sqlite3.connect("semana_deportiva.db")
+    con = sqlite3.connect(DB_PATH, timeout=30)
+    con.execute("PRAGMA foreign_keys = ON")
+    con.execute("PRAGMA journal_mode = WAL")
     con.row_factory = sqlite3.Row
     return con
 
 def asegurar_esquema_bd(con):
     cursor = con.cursor()
+    cursor.execute("PRAGMA foreign_keys = ON")
+
+    # 1. Blindar catálogos contra duplicados y garantizar índices únicos
+    try:
+        cursor.execute("DELETE FROM deportes WHERE id NOT IN (SELECT MIN(id) FROM deportes GROUP BY nombre)")
+        cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_deportes_nombre ON deportes(nombre)")
+    except Exception:
+        pass
+
+    try:
+        cursor.execute("DELETE FROM niveles WHERE id NOT IN (SELECT MIN(id) FROM niveles GROUP BY nombre)")
+        cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_niveles_nombre ON niveles(nombre)")
+    except Exception:
+        pass
+
     cursor.execute("PRAGMA table_info(cronogramas)")
     columnas = [info[1] for info in cursor.fetchall()]
     if 'ganador' not in columnas:
@@ -162,6 +187,11 @@ def asegurar_esquema_bd(con):
         )
     """)
     cursor.execute("INSERT OR IGNORE INTO configuracion (clave, valor) VALUES ('cronograma_publicado', '0')")
+    cursor.execute("INSERT OR IGNORE INTO configuracion (clave, valor) VALUES ('inscripciones_abiertas', '1')")
+    try:
+        cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_inscripcion_cedula_deporte ON inscripciones(cedula, deporte)")
+    except Exception:
+        pass
     con.commit()
 
 def obtener_configuracion(con, clave, default=''):
@@ -341,29 +371,47 @@ def login():
     if request.method == 'POST':
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '').strip()
+        if not username or not password:
+            flash('Por favor ingresa tu usuario y contraseña.', 'error')
+            return redirect('/login')
         try:
             con = get_db()
             usuario = con.execute(
-                "SELECT * FROM usuarios WHERE username = ? AND password = ?",
-                (username, password)
+                "SELECT * FROM usuarios WHERE username = ?",
+                (username,)
             ).fetchone()
-            con.close()
+            if usuario:
+                stored_pw = usuario['password']
+                es_valido = False
+                # Verificar con hash seguro o migrar desde texto plano
+                if stored_pw.startswith(('pbkdf2:', 'scrypt:', 'argon2:')):
+                    es_valido = check_password_hash(stored_pw, password)
+                elif stored_pw == password:
+                    es_valido = True
+                    # Auto-actualizar a hash seguro en la base de datos
+                    nuevo_hash = generate_password_hash(password)
+                    con.execute("UPDATE usuarios SET password = ? WHERE id = ?", (nuevo_hash, usuario['id']))
+                    con.commit()
+
+                con.close()
+                if es_valido:
+                    session.clear()
+                    session['admin'] = True
+                    session['username'] = username
+                    flash(f'¡Bienvenido(a), {username}! Acceso concedido al panel docente.', 'success')
+                    return redirect('/admin')
+            else:
+                con.close()
+
+            flash('Usuario o contraseña incorrectos. Verifica tus credenciales.', 'error')
+            return redirect('/login')
         except Exception:
             flash('Error al conectar con la base de datos.', 'error')
-            return redirect('/login')
-
-        if usuario:
-            session['admin'] = True
-            session['username'] = username
-            flash(f'¡Bienvenido(a), {username}! Acceso concedido al panel docente.', 'success')
-            return redirect('/admin')
-        else:
-            flash('Usuario o contraseña incorrectos. Verifica tus credenciales.', 'error')
             return redirect('/login')
     return render_template('login.html')
 
 # ============================================================
-# RUTA PRINCIPAL (PORTAL PÚBLICO - REGLA 3: SIN CRONOGRAMA)
+# RUTA PRINCIPAL (PORTAL PÚBLICO)
 # ============================================================
 @app.route('/')
 def index():
@@ -393,18 +441,28 @@ def index():
         primaria = [n for n in todos_niveles if "Grado" in n['nombre']]
         bachillerato = [n for n in todos_niveles if "Año" in n['nombre']]
         total_inscritos = con.execute("SELECT COUNT(*) FROM inscripciones").fetchone()[0]
-        cronograma = con.execute(
-            "SELECT * FROM cronogramas ORDER BY CASE dia "
-            "WHEN 'Lunes' THEN 1 WHEN 'Martes' THEN 2 WHEN 'Miércoles' THEN 3 "
-            "WHEN 'Jueves' THEN 4 WHEN 'Viernes' THEN 5 END, hora_inicio"
-        ).fetchall()
-        matriz_cronograma = construir_matriz_cronograma(cronograma)
+
         cronograma_publicado = (obtener_configuracion(con, 'cronograma_publicado', '0') == '1')
+        inscripciones_abiertas = (obtener_configuracion(con, 'inscripciones_abiertas', '1') == '1')
+
+        # Control estricto de visibilidad: si está en borrador, NUNCA enviar datos del cronograma
+        if cronograma_publicado:
+            cronograma = con.execute(
+                "SELECT * FROM cronogramas ORDER BY CASE dia "
+                "WHEN 'Lunes' THEN 1 WHEN 'Martes' THEN 2 WHEN 'Miércoles' THEN 3 "
+                "WHEN 'Jueves' THEN 4 WHEN 'Viernes' THEN 5 END, hora_inicio"
+            ).fetchall()
+            matriz_cronograma = construir_matriz_cronograma(cronograma)
+        else:
+            cronograma = []
+            matriz_cronograma = []
+
         con.close()
     except Exception:
         deportes, primaria, bachillerato, total_inscritos = [], [], [], 0
         cronograma, matriz_cronograma = [], []
         cronograma_publicado = False
+        inscripciones_abiertas = True
 
     return render_template(
         'index.html',
@@ -415,6 +473,7 @@ def index():
         cronograma=cronograma,
         matriz_cronograma=matriz_cronograma,
         cronograma_publicado=cronograma_publicado,
+        inscripciones_abiertas=inscripciones_abiertas,
         dias=DIAS_SEMANA
     )
 
@@ -423,14 +482,35 @@ def index():
 # ============================================================
 @app.route('/registrar', methods=['POST'])
 def registrar():
-    nombre = request.form.get('nombre', '').strip()
-    cedula = request.form.get('cedula', '').strip()
+    nombre_raw = request.form.get('nombre', '').strip()
+    cedula_raw = request.form.get('cedula', '').strip()
     nivel_raw = request.form.get('nivel', '').strip()
     deporte = request.form.get('deporte', '').strip()
 
-    if not (nombre and cedula and nivel_raw and deporte):
-        flash('Por favor completa todos los campos del formulario.', 'error')
+    if not (nombre_raw and cedula_raw and nivel_raw and deporte):
+        flash('Por favor completa todos los campos del formulario de inscripción.', 'error')
         return redirect('/')
+
+    # 0. Limpieza profunda del nombre: recortar espacios múltiples y longitud excesiva
+    nombre = ' '.join(nombre_raw.split())[:80]
+
+    # 1. Validación de nombre (mínimo 3 caracteres, solo letras, espacios y caracteres válidos)
+    if len(nombre) < 3 or len(nombre) > 80:
+        flash('El nombre del estudiante debe tener entre 3 y 80 caracteres.', 'error')
+        return redirect('/')
+
+    if not re.match(r"^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\'-]+$", nombre):
+        flash('El nombre solo debe contener letras, puntos o espacios válidos (sin números ni símbolos especiales).', 'error')
+        return redirect('/')
+
+    # 2. Validación de cédula o carnet escolar (numérico de 5 a 12 dígitos)
+    # Limpieza profunda: eliminar prefijos V-/E-, puntos, guiones y espacios
+    cedula_limpia = re.sub(r'^[vVeE][-.\s]*', '', cedula_raw)
+    cedula_limpia = re.sub(r'[\s.\-]', '', cedula_limpia).strip()
+    if not cedula_limpia.isdigit() or len(cedula_limpia) < 5 or len(cedula_limpia) > 12:
+        flash('La cédula o carnet escolar debe contener entre 5 y 12 dígitos numéricos.', 'error')
+        return redirect('/')
+    cedula = cedula_limpia
 
     nivel = NORMALIZACION_NIVELES.get(nivel_raw.lower().replace(' ', '_'), nivel_raw)
     if deporte == 'Fútbol':
@@ -438,33 +518,59 @@ def registrar():
 
     try:
         con = get_db()
-        dup = con.execute(
-            "SELECT 1 FROM inscripciones WHERE cedula = ? AND deporte = ?",
-            (cedula, deporte)
-        ).fetchone()
-        if dup:
-            flash(f'Ya posees una inscripción registrada en {deporte}.', 'error')
+        asegurar_esquema_bd(con)
+
+        # Verificar si las inscripciones están habilitadas
+        if obtener_configuracion(con, 'inscripciones_abiertas', '1') != '1':
+            flash('El periodo de inscripciones se encuentra temporalmente cerrado por la Coordinación Deportiva.', 'error')
             con.close()
             return redirect('/')
 
-        total = con.execute(
-            "SELECT COUNT(*) FROM inscripciones WHERE deporte = ?", (deporte,)
-        ).fetchone()[0]
-        if total >= CUPO_MAXIMO:
-            flash(f'Lo sentimos, los cupos para {deporte} ya están completos.', 'error')
+        # --- TRANSACCIÓN ATÓMICA: verificación de duplicado + cupo + inserción ---
+        # BEGIN IMMEDIATE bloquea la BD para escritura y evita condiciones de carrera
+        con.execute("BEGIN IMMEDIATE")
+        try:
+            # Verificar duplicados en la misma disciplina
+            dup = con.execute(
+                "SELECT 1 FROM inscripciones WHERE cedula = ? AND deporte = ?",
+                (cedula, deporte)
+            ).fetchone()
+            if dup:
+                con.rollback()
+                flash(f'El estudiante con cédula {cedula} ya posee una inscripción registrada en {deporte}.', 'error')
+                con.close()
+                return redirect('/')
+
+            total = con.execute(
+                "SELECT COUNT(*) FROM inscripciones WHERE deporte = ?", (deporte,)
+            ).fetchone()[0]
+            if total >= CUPO_MAXIMO:
+                con.rollback()
+                flash(f'Lo sentimos, los cupos para {deporte} ya han alcanzado el límite institucional.', 'error')
+                con.close()
+                return redirect('/')
+
+            fecha_actual = datetime.now().strftime("%Y-%m-%d %H:%M")
+            con.execute(
+                "INSERT INTO inscripciones (nombre, cedula, nivel, deporte, fecha) VALUES (?,?,?,?,?)",
+                (nombre, cedula, nivel, deporte, fecha_actual)
+            )
+            con.commit()
+        except sqlite3.IntegrityError:
+            con.rollback()
+            flash('Ya existe una inscripción registrada para esta cédula en la disciplina seleccionada.', 'error')
             con.close()
             return redirect('/')
+        except Exception:
+            con.rollback()
+            raise
 
-        fecha_actual = datetime.now().strftime("%Y-%m-%d %H:%M")
-        con.execute(
-            "INSERT INTO inscripciones (nombre, cedula, nivel, deporte, fecha) VALUES (?,?,?,?,?)",
-            (nombre, cedula, nivel, deporte, fecha_actual)
-        )
-        con.commit()
         con.close()
-        flash(f'¡Inscripción exitosa! Te has registrado en {deporte}.', 'success')
-    except Exception:
-        flash('Ocurrió un error al procesar tu inscripción.', 'error')
+        flash(f'¡Inscripción exitosa! {nombre} ha sido registrado(a) en {deporte}.', 'success')
+    except sqlite3.IntegrityError:
+        flash('Ya existe una inscripción registrada para esta cédula en la disciplina seleccionada.', 'error')
+    except Exception as e:
+        flash(f'Ocurrió un error al procesar tu inscripción: {str(e)}', 'error')
 
     return redirect('/')
 
@@ -493,9 +599,14 @@ def admin():
         top_deporte = top_row['deporte'] if top_row else "Ninguno"
         top_deporte_count = top_row['c'] if top_row else 0
 
-        deportes_db = [d['nombre'] for d in con.execute("SELECT nombre FROM deportes").fetchall()]
+        inscritos_raw = con.execute(
+            "SELECT deporte, COUNT(*) FROM inscripciones GROUP BY deporte"
+        ).fetchall()
+        inscritos_por_deporte = {r[0]: r[1] for r in inscritos_raw}
+
+        deportes_db = [d['nombre'] for d in con.execute("SELECT nombre FROM deportes ORDER BY id").fetchall()]
         total_capacidad = len(deportes_db) * CUPO_MAXIMO
-        cupos_restantes = max(0, total_capacidad - total_inscritos)
+        cupos_restantes = sum(max(0, CUPO_MAXIMO - inscritos_por_deporte.get(dep, 0)) for dep in deportes_db)
 
         niveles_db = [n['nombre'] for n in con.execute("SELECT nombre FROM niveles").fetchall()]
 
@@ -506,6 +617,7 @@ def admin():
         ).fetchall()
         matriz_cronograma = construir_matriz_cronograma(cronograma)
         cronograma_publicado = (obtener_configuracion(con, 'cronograma_publicado', '0') == '1')
+        inscripciones_abiertas = (obtener_configuracion(con, 'inscripciones_abiertas', '1') == '1')
 
         con.close()
     except Exception:
@@ -515,6 +627,7 @@ def admin():
         total_capacidad, cupos_restantes = 0, 0
         cronograma, matriz_cronograma = [], []
         cronograma_publicado = False
+        inscripciones_abiertas = True
 
     return render_template(
         'admin.html',
@@ -529,6 +642,7 @@ def admin():
         cronograma=cronograma,
         matriz_cronograma=matriz_cronograma,
         cronograma_publicado=cronograma_publicado,
+        inscripciones_abiertas=inscripciones_abiertas,
         bloques_horarios=BLOQUES_HORARIOS,
         dias=DIAS_SEMANA,
         usuario_actual=session.get('username', 'Profesor'),
@@ -536,9 +650,9 @@ def admin():
     )
 
 # ============================================================
-# ELIMINAR INSCRIPCIÓN (PROTEGIDA)
+# ELIMINAR INSCRIPCIÓN (PROTEGIDA - SOLO POST)
 # ============================================================
-@app.route('/admin/eliminar/<int:id>', methods=['POST', 'GET'])
+@app.route('/admin/eliminar/<int:id>', methods=['POST'])
 def eliminar_inscripcion(id):
     if not session.get('admin'):
         flash('Acceso no autorizado.', 'error')
@@ -578,8 +692,8 @@ def exportar_csv():
     output = io.StringIO()
     writer = csv.writer(output, delimiter=';')
     writer.writerow(['Nro', 'Cédula', 'Nombre Completo', 'Grado / Año', 'Disciplina', 'Fecha y Hora'])
-    for f in filas:
-        writer.writerow([f['id'], f['cedula'], f['nombre'], f['nivel'], f['deporte'], f['fecha']])
+    for idx, f in enumerate(filas, start=1):
+        writer.writerow([idx, f['cedula'], f['nombre'], f['nivel'], f['deporte'], f['fecha']])
 
     csv_bytes = output.getvalue().encode('utf-8-sig')
 
@@ -716,9 +830,9 @@ def agregar_partido():
     return redirect('/admin?tab=cronograma')
 
 # ============================================================
-# ELIMINAR PARTIDO DEL CRONOGRAMA (PROTEGIDA)
+# ELIMINAR PARTIDO DEL CRONOGRAMA (PROTEGIDA - SOLO POST)
 # ============================================================
-@app.route('/admin/cronograma/eliminar/<int:id>', methods=['POST', 'GET'])
+@app.route('/admin/cronograma/eliminar/<int:id>', methods=['POST'])
 def eliminar_partido(id):
     if not session.get('admin'):
         flash('Acceso no autorizado.', 'error')
@@ -738,10 +852,10 @@ def eliminar_partido(id):
     return redirect('/admin?tab=cronograma')
 
 # ============================================================
-# TOGGLE PUBLICACIÓN DEL CRONOGRAMA (PROTEGIDA - REGLA DE VISIBILIDAD)
+# TOGGLE PUBLICACIÓN DEL CRONOGRAMA (PROTEGIDA - SOLO POST)
 # ============================================================
-@app.route('/toggle_publicacion', methods=['POST', 'GET'])
-@app.route('/admin/cronograma/toggle_publicacion', methods=['POST', 'GET'])
+@app.route('/toggle_publicacion', methods=['POST'])
+@app.route('/admin/cronograma/toggle_publicacion', methods=['POST'])
 def toggle_publicacion():
     if not session.get('admin'):
         flash('Acceso no autorizado.', 'error')
@@ -765,15 +879,42 @@ def toggle_publicacion():
     return redirect('/admin?tab=cronograma')
 
 # ============================================================
-# GENERACIÓN DE FIXTURE - FASE INICIAL (LUNES Y MARTES)
+# TOGGLE ESTADO DE INSCRIPCIONES (PROTEGIDA - SOLO POST)
+# ============================================================
+@app.route('/admin/toggle_inscripciones', methods=['POST'])
+def toggle_inscripciones():
+    if not session.get('admin'):
+        flash('Acceso no autorizado.', 'error')
+        return redirect('/login')
+
+    try:
+        con = get_db()
+        asegurar_esquema_bd(con)
+        estado_actual = obtener_configuracion(con, 'inscripciones_abiertas', '1')
+        nuevo_estado = '0' if estado_actual == '1' else '1'
+        establecer_configuracion(con, 'inscripciones_abiertas', nuevo_estado)
+        con.close()
+
+        if nuevo_estado == '1':
+            flash('El periodo de inscripciones ha sido HABILITADO para todos los estudiantes.', 'success')
+        else:
+            flash('El periodo de inscripciones ha sido CERRADO. Los alumnos no podrán enviar nuevos registros.', 'info')
+    except Exception as e:
+        flash(f'Error al cambiar el estado de inscripciones: {str(e)}', 'error')
+
+    return redirect('/admin?tab=inscritos')
+
+# ============================================================
+# GENERACIÓN DE FIXTURE - FASE INICIAL (LUNES Y MARTES - SOLO POST)
 # REGLA 1: Programa la fase inicial equilibrada en AL MENOS 2 DÍAS (Lunes y Martes).
 #          - Primaria: llena los bloques de 07:45 AM a 10:30 AM entre Lunes y Martes.
 #          - Bachillerato: llena los bloques de 11:00 AM a 01:45 PM entre Lunes y Martes.
 # REGLA 2: Anti-colisiones estrictas de cancha y de grupo/sección.
 # ============================================================
-@app.route('/generar_cronograma', methods=['POST', 'GET'])
+@app.route('/generar_cronograma', methods=['POST'])
 def generar_cronograma():
     if not session.get('admin'):
+        flash('Acceso no autorizado.', 'error')
         return redirect('/login')
 
     try:
@@ -846,8 +987,8 @@ def generar_cronograma():
         partidos_generados = 0
         partidos_lunes = 0
         partidos_martes = 0
+        no_asignados = []
 
-        dias_fase_1 = ['Lunes', 'Martes']
         bloques_primaria = [b for b in BLOQUES_HORARIOS if b['etapa'] == 'Primaria']
         bloques_bachillerato = [b for b in BLOQUES_HORARIOS if b['etapa'] == 'Bachillerato']
 
@@ -864,6 +1005,7 @@ def generar_cronograma():
 
         # 4. Programar Primaria: distribuidos en Lunes y Martes (07:45 AM - 10:30 AM)
         for idx, m in enumerate(partidos_primaria):
+            asignado = False
             for offset in range(len(slots_p)):
                 dia_cand, b_cand = slots_p[(idx + offset) % len(slots_p)]
                 conflicto, _ = hay_conflicto_partido(
@@ -879,10 +1021,14 @@ def generar_cronograma():
                     partidos_generados += 1
                     if dia_cand == 'Lunes': partidos_lunes += 1
                     elif dia_cand == 'Martes': partidos_martes += 1
+                    asignado = True
                     break
+            if not asignado:
+                no_asignados.append(f"{m['disciplina']} ({m['enfrentamiento']})")
 
         # 5. Programar Bachillerato: distribuidos en Lunes y Martes (11:00 AM - 01:45 PM)
         for idx, m in enumerate(partidos_bachillerato):
+            asignado = False
             for offset in range(len(slots_b)):
                 dia_cand, b_cand = slots_b[(idx + offset) % len(slots_b)]
                 conflicto, _ = hay_conflicto_partido(
@@ -898,16 +1044,19 @@ def generar_cronograma():
                     partidos_generados += 1
                     if dia_cand == 'Lunes': partidos_lunes += 1
                     elif dia_cand == 'Martes': partidos_martes += 1
+                    asignado = True
                     break
+            if not asignado:
+                no_asignados.append(f"{m['disciplina']} ({m['enfrentamiento']})")
 
         con.commit()
         con.close()
 
         if partidos_generados > 0:
-            flash(
-                f'¡Fixture inicial generado con éxito! Se programaron {partidos_generados} encuentros repartidos entre Lunes ({partidos_lunes} juegos) y Martes ({partidos_martes} juegos), llenando los bloques de Primaria (07:45 - 10:30 AM) y Bachillerato (11:00 AM - 01:45 PM) sin colisiones de cancha ni grupos.',
-                'success'
-            )
+            msg = f'¡Fixture inicial generado con éxito! Se programaron {partidos_generados} encuentros repartidos entre Lunes ({partidos_lunes} juegos) y Martes ({partidos_martes} juegos), llenando los bloques de Primaria (07:45 - 10:30 AM) y Bachillerato (11:00 AM - 01:45 PM) sin colisiones de cancha ni grupos.'
+            if no_asignados:
+                msg += f' Aviso: {len(no_asignados)} juego(s) no tuvieron bloque disponible: {", ".join(no_asignados)}.'
+            flash(msg, 'success')
         else:
             flash(
                 'No se generaron partidos: Se requieren al menos 2 secciones o grados inscritos en la misma disciplina y etapa para poder crear un juego.',
@@ -1070,7 +1219,7 @@ def siguiente_fase():
                     partidos_fase_actual = partidos_etapa
 
                 # Verificar si todos los partidos de esa fase están finalizados
-                pendientes = [p for p in partidos_fase_actual if p['estado'] != 'finalizado' or not p['ganador']]
+                pendientes = [p for p in partidos_fase_actual if p['estado'] != 'finalizado' or not p['ganador'] or p['ganador'].strip().lower() == 'empate']
                 if pendientes:
                     disciplinas_pendientes.append(f"{dep} ({etapa}): {len(pendientes)} juego(s) pendiente(s)")
                     continue
@@ -1081,12 +1230,12 @@ def siguiente_fase():
                     continue
 
                 # Extraer ganadores y perdedores
-                ganadores = [p['ganador'] for p in partidos_fase_actual if p['ganador']]
+                ganadores = [p['ganador'] for p in partidos_fase_actual if p['ganador'] and p['ganador'].strip().lower() != 'empate']
                 perdedores = []
                 for p in partidos_fase_actual:
                     enf = p['enfrentamiento']
                     g = p['ganador']
-                    if ' vs ' in enf and g:
+                    if ' vs ' in enf and g and g.strip().lower() != 'empate':
                         partes = [eq.strip() for eq in enf.split(' vs ')]
                         perd = partes[1] if g == partes[0] else partes[0]
                         perdedores.append(perd)
@@ -1122,6 +1271,14 @@ def siguiente_fase():
                             'enfrentamiento': f"{ganadores[i]} vs {ganadores[i+1]}",
                             'etiqueta_fase': f"{nombre_fase} - Semifinal"
                         })
+                    # Si el número de ganadores es impar, cruzar al último en triangular para evitar equipos huérfanos
+                    if len(ganadores) % 2 == 1 and len(ganadores) >= 3:
+                        nuevos_encuentros.append({
+                            'equipo1': ganadores[-1],
+                            'equipo2': ganadores[0],
+                            'enfrentamiento': f"{ganadores[-1]} vs {ganadores[0]}",
+                            'etiqueta_fase': f"{nombre_fase} - Triangular Semifinal"
+                        })
                 elif len(ganadores) == 1 and len(perdedores) == 1:
                     nuevos_encuentros.append({
                         'equipo1': ganadores[0],
@@ -1140,6 +1297,14 @@ def siguiente_fase():
                             'equipo2': perdedores[i+1],
                             'enfrentamiento': f"{perdedores[i]} vs {perdedores[i+1]}",
                             'etiqueta_fase': f"{nombre_fase} - Repechaje"
+                        })
+                    # Si el número de perdedores es impar, cruzar al último en triangular para que juegue
+                    if len(perdedores) % 2 == 1 and len(perdedores) >= 3:
+                        nuevos_encuentros.append({
+                            'equipo1': perdedores[-1],
+                            'equipo2': perdedores[0],
+                            'enfrentamiento': f"{perdedores[-1]} vs {perdedores[0]}",
+                            'etiqueta_fase': f"{nombre_fase} - Triangular Repechaje"
                         })
 
                 # Programar los nuevos cruces en Miércoles, Jueves o Viernes
@@ -1184,6 +1349,98 @@ def siguiente_fase():
     return redirect('/admin?tab=cronograma')
 
 # ============================================================
+# CAMBIAR CONTRASEÑA ADMINISTRATIVA
+# ============================================================
+@app.route('/admin/cambiar_password', methods=['POST'])
+def cambiar_password():
+    if not session.get('admin'):
+        flash('Acceso no autorizado.', 'error')
+        return redirect('/login')
+
+    pw_actual = request.form.get('password_actual', '').strip()
+    pw_nueva = request.form.get('password_nueva', '').strip()
+    pw_confirmar = request.form.get('password_confirmar', '').strip()
+
+    if not pw_actual or not pw_nueva or not pw_confirmar:
+        flash('Debes completar todos los campos para cambiar la contraseña.', 'error')
+        return redirect('/admin?tab=inscritos')
+
+    if len(pw_nueva) < 4:
+        flash('La nueva contraseña debe tener al menos 4 caracteres.', 'error')
+        return redirect('/admin?tab=inscritos')
+
+    if pw_nueva != pw_confirmar:
+        flash('La nueva contraseña y su confirmación no coinciden.', 'error')
+        return redirect('/admin?tab=inscritos')
+
+    try:
+        con = get_db()
+        usuario = con.execute(
+            "SELECT * FROM usuarios WHERE username = ?", (session.get('username', 'admin'),)
+        ).fetchone()
+
+        if not usuario:
+            con.close()
+            flash('No se encontró el usuario actual en la base de datos.', 'error')
+            return redirect('/admin?tab=inscritos')
+
+        stored_pw = usuario['password']
+        es_valido = False
+        if stored_pw.startswith(('pbkdf2:', 'scrypt:', 'argon2:')):
+            es_valido = check_password_hash(stored_pw, pw_actual)
+        elif stored_pw == pw_actual:
+            es_valido = True
+
+        if not es_valido:
+            con.close()
+            flash('La contraseña actual es incorrecta.', 'error')
+            return redirect('/admin?tab=inscritos')
+
+        nuevo_hash = generate_password_hash(pw_nueva)
+        con.execute("UPDATE usuarios SET password = ? WHERE id = ?", (nuevo_hash, usuario['id']))
+        con.commit()
+        con.close()
+        flash('Contraseña actualizada correctamente. Utiliza la nueva contraseña en tu próximo inicio de sesión.', 'success')
+    except Exception:
+        flash('Error al actualizar la contraseña.', 'error')
+
+    return redirect('/admin?tab=inscritos')
+
+# ============================================================
+# REINICIO ANUAL / NUEVA EDICIÓN DEL TORNEO
+# ============================================================
+@app.route('/admin/reiniciar_torneo', methods=['POST'])
+def reiniciar_torneo():
+    if not session.get('admin'):
+        flash('Acceso no autorizado.', 'error')
+        return redirect('/login')
+
+    confirmacion = request.form.get('confirmacion', '').strip()
+    if confirmacion != 'REINICIAR':
+        flash('No se ejecutó el reinicio: debes escribir exactamente la palabra REINICIAR para confirmar.', 'error')
+        return redirect('/admin?tab=inscritos')
+
+    try:
+        con = get_db()
+        con.execute("BEGIN IMMEDIATE")
+        try:
+            con.execute("DELETE FROM inscripciones")
+            con.execute("DELETE FROM cronogramas")
+            con.execute("DELETE FROM sqlite_sequence WHERE name IN ('inscripciones', 'cronogramas')")
+            con.execute("INSERT OR REPLACE INTO configuracion (clave, valor) VALUES ('inscripciones_abiertas', '1')")
+            con.execute("INSERT OR REPLACE INTO configuracion (clave, valor) VALUES ('cronograma_publicado', '0')")
+            con.commit()
+        except Exception:
+            con.rollback()
+            raise
+        con.close()
+        flash('Sistema reiniciado correctamente para una nueva edición. Inscripciones abiertas, cronograma en blanco y todos los cupos disponibles.', 'success')
+    except Exception:
+        flash('Error al reiniciar el sistema.', 'error')
+
+    return redirect('/admin?tab=inscritos')
+
+# ============================================================
 # LOGOUT
 # ============================================================
 @app.route('/logout')
@@ -1193,5 +1450,28 @@ def logout():
     return redirect('/login')
 
 # ============================================================
+# MANEJO LIMPIO DE ERRORES (404 Y 500)
+# ============================================================
+@app.errorhandler(404)
+def pagina_no_encontrada(e):
+    return render_template(
+        'error.html',
+        codigo=404,
+        titulo="Página no encontrada",
+        descripcion="El enlace o recurso al que intentas acceder no existe, fue movido o cambió de dirección."
+    ), 404
+
+@app.errorhandler(500)
+def error_interno_servidor(e):
+    return render_template(
+        'error.html',
+        codigo=500,
+        titulo="Inconveniente en el servidor",
+        descripcion="Ocurrió un error inesperado al procesar la solicitud. Nuestro equipo técnico y la coordinación deportiva han sido notificados."
+    ), 500
+
+# ============================================================
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    port = int(os.environ.get('PORT', 5001))
+    debug_mode = os.environ.get('FLASK_DEBUG', 'False').lower() in ('true', '1', 't')
+    app.run(host='0.0.0.0', port=port, debug=debug_mode)

@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portal oficial de inscripcion y cronograma de la Semana Deportiva del Colegio U.E.P. Teresiano La Castellana.">
+    <meta name="description" content="Portal oficial de inscripción y cronograma de la Semana Deportiva del Colegio U.E.P. Teresiano La Castellana.">
     <title>Semana Deportiva — U.E.P. Teresiano La Castellana</title>
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='logo_teresiano.jpg') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script>
@@ -12,17 +13,13 @@
         theme: {
           extend: {
             colors: {
-              navy: {
-                50: '#f0f4f8',
-                100: '#d9e2ec',
-                200: '#bcccdc',
-                300: '#9fb3c8',
-                400: '#829ab1',
-                500: '#627d98',
-                600: '#486581',
-                700: '#334e68',
-                800: '#1e3a5f',
-                900: '#102a43',
+              teresiano: {
+                cobalt: '#0F5298',
+                deep: '#0B1F3A',
+                electric: '#2563EB',
+                sky: '#0EA5E9',
+                bronze: '#9A6B3F',
+                sand: '#FAF6F1',
               }
             }
           }
@@ -30,40 +27,39 @@
       }
     </script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-navy-800 selection:text-white">
+<body class="bg-[#F5F7FA] text-slate-800 min-h-screen flex flex-col antialiased selection:bg-blue-500/20 selection:text-[#0F5298]">
 
-    <!-- ═══════════════ HEADER INSTITUCIONAL ═══════════════ -->
-    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <!-- ═══════════════ HEADER VIDRIO ESMERILADO (APPLE GLASS) ═══════════════ -->
+    <header class="glass-nav sticky top-0 z-50">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <a href="/" class="flex items-center gap-3 group" id="nav-home-link">
-                <!-- SVG Escudo Institucional -->
-                <div class="w-9 h-9 rounded-lg bg-navy-800 flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                    </svg>
+            <a href="/" class="flex items-center gap-3.5 group" id="nav-home-link">
+                <!-- Escudo Institucional Oficial (Tamaño ampliado y nítido) -->
+                <div class="w-11 h-11 rounded-2xl bg-white/95 p-1 border border-slate-200/80 shadow-xs transition-transform group-hover:scale-105 shrink-0 flex items-center justify-center">
+                    <img src="{{ url_for('static', filename='logo_teresiano.jpg') }}" alt="Escudo Colegio Teresiano La Castellana"
+                         class="w-full h-full object-contain">
                 </div>
                 <div class="leading-tight">
-                    <span class="block text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Semana Deportiva</span>
-                    <span class="block text-[11px] font-semibold text-navy-700 tracking-wide">U.E.P. Teresiano La Castellana</span>
+                    <span class="block text-sm sm:text-base font-extrabold text-[#0B1F3A] tracking-tight">Semana Deportiva</span>
+                    <span class="block text-[11px] font-bold text-[#0F5298] tracking-wide">U.E.P. Teresiano La Castellana</span>
                 </div>
             </a>
 
-            <!-- Navegación y Acceso -->
+            <!-- Navegación y Acceso Docente -->
             <div class="flex items-center gap-2 sm:gap-3">
                 <nav class="hidden sm:flex items-center gap-1 mr-2 text-xs font-semibold text-slate-600">
                     <button onclick="mostrarPestanaPublica('formulario')" id="nav-btn-form"
-                            class="px-3 py-1.5 rounded-md hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer">
+                            class="px-3.5 py-1.5 rounded-xl hover:text-[#0F5298] hover:bg-white/80 transition-all cursor-pointer">
                         Inscripción
                     </button>
                     <button onclick="mostrarPestanaPublica('cronograma')" id="nav-btn-crono"
-                            class="px-3 py-1.5 rounded-md hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer">
+                            class="px-3.5 py-1.5 rounded-xl hover:text-[#0F5298] hover:bg-white/80 transition-all cursor-pointer">
                         Cronograma Oficial
                     </button>
                 </nav>
 
                 <a href="/login" id="nav-login-link"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 hover:border-slate-400 transition shadow-sm">
-                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#0F5298] bg-white/90 hover:bg-white border border-slate-200/80 hover:border-slate-300 transition-all shadow-xs">
+                    <svg class="w-3.5 h-3.5 text-[#0F5298]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                     <span>Acceso Docente</span>
@@ -77,10 +73,10 @@
     {% if messages %}
     <div class="fixed top-20 right-4 z-50 max-w-sm w-full space-y-2 px-4 pointer-events-none" id="flash-container">
         {% for category, message in messages %}
-        <div class="pointer-events-auto flex items-start gap-3 p-4 rounded-lg shadow-lg border animate-fadeIn text-sm font-medium
-            {% if category == 'success' %} bg-emerald-50 border-emerald-200 text-emerald-900
-            {% elif category == 'info' %} bg-blue-50 border-blue-200 text-blue-900
-            {% else %} bg-rose-50 border-rose-200 text-rose-900 {% endif %}">
+        <div class="pointer-events-auto flex items-start gap-3 p-4 rounded-2xl shadow-xl border animate-fadeIn text-sm font-medium glass-card
+            {% if category == 'success' %} border-emerald-200 text-emerald-900
+            {% elif category == 'info' %} border-blue-200 text-blue-900
+            {% else %} border-rose-200 text-rose-900 {% endif %}">
             <span class="shrink-0 mt-0.5">
                 {% if category == 'success' %}
                 <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -93,7 +89,7 @@
                 {% endif %}
             </span>
             <span class="flex-1 text-xs leading-relaxed">{{ message }}</span>
-            <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 text-sm leading-none">&times;</button>
+            <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 text-sm leading-none cursor-pointer">&times;</button>
         </div>
         {% endfor %}
     </div>
@@ -102,81 +98,111 @@
 
     <main class="flex-1">
 
-        <!-- ═══════════════ HERO BANNER INSTITUCIONAL ═══════════════ -->
-        <section class="bg-navy-800 text-white pt-14 pb-16 px-4 relative overflow-hidden" id="hero-section">
-            <!-- Patrón geométrico sutil sin distracciones -->
-            <div class="absolute inset-0 opacity-[0.035]" style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 28px 28px;"></div>
-            
+        <!-- ═══════════════ HERO LUMINOSO ESTILO APPLE (COMPACTO CON MESH GRADIENT) ═══════════════ -->
+        <section class="relative pt-8 pb-14 px-4 overflow-hidden" id="hero-section">
+            <!-- Difusores Mesh Gradient (Manchas suaves y coloridas con blur-3xl) -->
+            <div class="absolute top-2 left-1/4 w-96 h-96 bg-sky-400/25 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute top-8 right-1/4 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-8 left-1/3 w-80 h-80 bg-purple-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute top-20 right-1/3 w-64 h-64 bg-rose-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
             <div class="relative max-w-4xl mx-auto text-center">
-                <!-- Badges institucionales -->
-                <div class="flex flex-wrap items-center justify-center gap-2 mb-5">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-semibold bg-white/10 border border-white/15 text-slate-200">
-                        <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <!-- Badges institucionales refinados -->
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#FAF6F1] border border-[#EADBCC] text-[#9A6B3F] shadow-xs">
+                        <svg class="w-3.5 h-3.5 text-[#9A6B3F]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
-                        Edición Noviembre 2026
+                        Edición Oficial 2026
                     </span>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-semibold bg-white/10 border border-white/15 text-slate-200">
-                        <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/80 border border-slate-200 text-slate-700 shadow-xs">
+                        <svg class="w-3.5 h-3.5 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                         </svg>
                         Primaria y Bachillerato
                     </span>
                     {% if cronograma_publicado %}
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-semibold bg-emerald-500/20 border border-emerald-400/30 text-emerald-200">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-subtle"></span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-700 shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         Horario Oficial Publicado
                     </span>
                     {% else %}
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-semibold bg-amber-500/20 border border-amber-400/30 text-amber-200">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-800 shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                         Horario en Preparación
                     </span>
                     {% endif %}
                 </div>
 
-                <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight mb-4">
-                    Registro de Atletas y <br class="hidden sm:inline">
-                    <span class="text-slate-300">Cronograma de Competencias</span>
+                <!-- Título Apple Style con Degradado Vibrante -->
+                <h1 class="text-3xl sm:text-5xl md:text-5xl font-black tracking-tight leading-tight mb-2.5 text-[#0B1F3A]">
+                    Semana Deportiva Teresiana<br>
+                    <span class="bg-gradient-to-r from-[#0F5298] via-[#2563EB] to-[#0EA5E9] bg-clip-text text-transparent block mt-0.5">
+                        Excelencia, Deporte y Unión
+                    </span>
                 </h1>
 
-                <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-300 leading-relaxed mb-8">
-                    Portal institucional para la inscripción deportiva estudiantil y consulta de horarios de juego intercursos.
+                <p class="max-w-2xl mx-auto text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
+                    Inscripción oficial de estudiantes en las 5 disciplinas intercursos y consulta en tiempo real del cronograma de competencias escolares.
                 </p>
 
-                <!-- Métricas institucionales -->
-                <div class="inline-flex items-center gap-6 sm:gap-8 px-6 py-3 rounded-lg bg-white/10 border border-white/15 text-xs text-slate-200 shadow-sm backdrop-blur-sm">
-                    <div>
-                        <strong class="text-white text-lg sm:text-xl font-extrabold block">{{ total_inscritos }}</strong>
-                        <span class="text-[11px] text-slate-300 uppercase tracking-wider font-semibold">Atletas Inscritos</span>
+                <!-- Tarjetas de Métricas Horizontales y Compactas (Diseño Horizontal Elegante) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
+                    <!-- Atletas -->
+                    <div class="glass-card px-4 py-2.5 rounded-2xl flex items-center gap-3 text-left">
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <strong class="text-xl font-black text-[#0B1F3A] block leading-tight tracking-tight">{{ total_inscritos }}</strong>
+                            <span class="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Atletas Inscritos</span>
+                        </div>
                     </div>
-                    <div class="w-px h-8 bg-white/20"></div>
-                    <div>
-                        <strong class="text-white text-lg sm:text-xl font-extrabold block">{{ deportes|length }}</strong>
-                        <span class="text-[11px] text-slate-300 uppercase tracking-wider font-semibold">Disciplinas</span>
+
+                    <!-- Disciplinas -->
+                    <div class="glass-card px-4 py-2.5 rounded-2xl flex items-center gap-3 text-left">
+                        <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0EA5E9] border border-sky-100 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <strong class="text-xl font-black text-[#0B1F3A] block leading-tight tracking-tight">{{ deportes|length }}</strong>
+                            <span class="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Disciplinas</span>
+                        </div>
                     </div>
-                    <div class="w-px h-8 bg-white/20"></div>
-                    <div>
-                        <strong class="text-emerald-300 text-lg sm:text-xl font-extrabold block">5</strong>
-                        <span class="text-[11px] text-slate-300 uppercase tracking-wider font-semibold">Días Oficiales</span>
+
+                    <!-- Días Torneo -->
+                    <div class="glass-card px-4 py-2.5 rounded-2xl flex items-center gap-3 text-left">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#10B981] border border-emerald-100 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <strong class="text-xl font-black text-emerald-600 block leading-tight tracking-tight">5 Días</strong>
+                            <span class="text-[11px] text-slate-500 font-bold uppercase tracking-wider">De Torneo</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ═══════════════ CONTROLES DE VISTA PÚBLICA (TABS) ═══════════════ -->
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 -mt-5 relative z-20 mb-8">
-            <div class="bg-white p-1.5 rounded-lg border border-slate-200 shadow-sm flex items-center justify-center gap-2 max-w-md mx-auto">
+        <!-- ═══════════════ SELECTOR SEGMENTADO (iOS SEGMENTED CONTROL CON ALTO CONTRASTE) ═══════════════ -->
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 -mt-6 relative z-20 mb-8">
+            <div class="segmented-control max-w-md mx-auto flex items-center justify-center gap-1.5">
                 <button onclick="mostrarPestanaPublica('formulario')" id="tab-public-form"
-                        class="flex-1 py-2 px-4 rounded-md text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-slate-900 text-white shadow-sm cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black transition-all duration-300 flex items-center justify-center gap-2 bg-white text-[#0F5298] shadow-md border border-slate-200/60 cursor-pointer">
+                    <svg class="w-4 h-4 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                     </svg>
                     <span>Formulario de Inscripción</span>
                 </button>
                 <button onclick="mostrarPestanaPublica('cronograma')" id="tab-public-crono"
-                        class="flex-1 py-2 px-4 rounded-md text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                     <span>Cronograma de Juegos</span>
@@ -190,33 +216,52 @@
         </div>
 
         <!-- ═══════════════ SECCIÓN 1: FORMULARIO DE INSCRIPCIÓN ═══════════════ -->
-        <section class="max-w-3xl mx-auto px-4 sm:px-6 mb-16 relative z-10" id="vista-formulario">
-            <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 sm:p-8">
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 mb-16 relative z-10" id="vista-formulario">
+            <div class="card-elevated p-6 sm:p-9">
                 
                 <!-- Encabezado del Formulario -->
-                <div class="border-b border-slate-100 pb-5 mb-7">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-navy-50 text-navy-800 flex items-center justify-center">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <div class="border-b border-slate-100 pb-5 mb-7 flex items-center justify-between flex-wrap gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-blue-50 text-[#2563EB] flex items-center justify-center shadow-xs">
+                            <svg class="w-5 h-5 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                         </div>
                         <div>
-                            <h2 class="text-lg font-bold text-slate-900 tracking-tight" id="form-title">
-                                Ficha de Registro de Alumno
+                            <h2 class="text-xl font-black text-[#0B1F3A] tracking-tight" id="form-title">
+                                Ficha de Registro de Atleta
                             </h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Ingresa los datos del estudiante y elige una disciplina para la competencia.</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Ingresa los datos escolares del estudiante y selecciona la disciplina oficial.</p>
                         </div>
                     </div>
+                    <a href="/lista" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F5298] hover:text-[#2563EB] transition">
+                        <span>Ver Lista de Inscritos</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
                 </div>
+
+                {% if not inscripciones_abiertas %}
+                <!-- AVISO INSTITUCIONAL: INSCRIPCIONES CERRADAS -->
+                <div class="mb-6 p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-amber-900 flex items-start gap-3">
+                    <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                    </svg>
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800">Inscripciones Cerradas Temporalmente</h4>
+                        <p class="text-xs text-amber-700 mt-0.5">El proceso de inscripción se encuentra cerrado por la Coordinación de Educación Física y Deporte para consolidar los equipos y fixtures. Para solicitudes especiales, acude a la dirección deportiva.</p>
+                    </div>
+                </div>
+                {% endif %}
 
                 <form action="/registrar" method="POST" class="space-y-8" id="inscription-form">
                     
                     <!-- PASO 1: DATOS PERSONALES -->
                     <div>
                         <div class="flex items-center gap-2 mb-4">
-                            <span class="w-5 h-5 rounded bg-navy-800 text-white text-[10px] font-extrabold flex items-center justify-center">1</span>
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                            <span class="w-6 h-6 rounded-lg bg-[#0B1F3A] text-white text-[11px] font-black flex items-center justify-center shadow-xs">1</span>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">
                                 Datos del Estudiante
                             </h3>
                         </div>
@@ -224,31 +269,40 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <!-- Nombre -->
                             <div>
-                                <label for="nombre" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label for="nombre" class="block text-xs font-bold text-slate-700 mb-1.5">
                                     Nombre y Apellido <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="text" id="nombre" name="nombre" required placeholder="Ej: Valentina Lopez"
-                                       class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-navy-800/15 focus:border-navy-700 focus:bg-white transition">
+                                <input type="text" id="nombre" name="nombre" required minlength="3" maxlength="80"
+                                       pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\'-]+$"
+                                       title="Ingresa entre 3 y 80 letras y espacios (sin números ni símbolos extraños)"
+                                       placeholder="Ej: Valentina Lopez"
+                                       {% if not inscripciones_abiertas %}disabled{% endif %}
+                                       class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition disabled:opacity-60 disabled:cursor-not-allowed">
                             </div>
 
                             <!-- Cédula -->
                             <div>
-                                <label for="cedula" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                    Cédula de Identidad o Carnet Escolar <span class="text-rose-500">*</span>
+                                <label for="cedula" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                    Cédula o Carnet Escolar <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="text" id="cedula" name="cedula" required placeholder="Ej: 31890456"
-                                       class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-navy-800/15 focus:border-navy-700 focus:bg-white transition">
+                                <input type="text" id="cedula" name="cedula" required
+                                       pattern="^(?:[VEve]-?)?\d{5,12}$"
+                                       title="Ingresa entre 5 y 12 dígitos numéricos (ej. 31890456 o V-31890456)"
+                                       placeholder="Ej: 31890456 o V-31890456"
+                                       {% if not inscripciones_abiertas %}disabled{% endif %}
+                                       class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white transition disabled:opacity-60 disabled:cursor-not-allowed">
                             </div>
 
                             <!-- Grado / Año -->
                             <div class="sm:col-span-2">
-                                <label for="nivel" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label for="nivel" class="block text-xs font-bold text-slate-700 mb-1.5">
                                     Grado o Año Académico <span class="text-rose-500">*</span>
                                 </label>
                                 <div class="relative">
                                     <select id="nivel" name="nivel" required
-                                            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-800/15 focus:border-navy-700 focus:bg-white cursor-pointer appearance-none transition pr-10">
-                                        <option value="" disabled selected>Selecciona tu grado o año escolar...</option>
+                                            {% if not inscripciones_abiertas %}disabled{% endif %}
+                                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB] focus:bg-white cursor-pointer appearance-none transition pr-10 disabled:opacity-60 disabled:cursor-not-allowed font-medium">
+                                        <option value="" disabled selected>Selecciona tu grado o sección escolar...</option>
                                         <optgroup label="Nivel Primaria">
                                             {% for n in primaria %}
                                             <option value="{{ n['nombre'] }}">{{ n['nombre'] }}</option>
@@ -268,88 +322,135 @@
                         </div>
                     </div>
 
-                    <!-- PASO 2: SELECCIÓN DE DISCIPLINA -->
+                    <!-- PASO 2: SELECCIÓN DE DISCIPLINA (BENTO APPLE STYLE CON ÍCONOS DEPORTIVOS PRECISOS) -->
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-2">
-                                <span class="w-5 h-5 rounded bg-navy-800 text-white text-[10px] font-extrabold flex items-center justify-center">2</span>
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                                <span class="w-6 h-6 rounded-lg bg-[#0B1F3A] text-white text-[11px] font-black flex items-center justify-center shadow-xs">2</span>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">
                                     Selecciona tu Disciplina Deportiva
                                 </h3>
                             </div>
-                            <span class="text-[11px] text-slate-400 font-medium">Selección única</span>
+                            <span class="text-[11px] text-slate-400 font-semibold">1 deporte por alumno</span>
                         </div>
 
-                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="sports-grid">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5" id="sports-grid">
                             {% for d in deportes %}
+                            {% set sport_card_class = 'sport-card-futbol' %}
+                            {% set sport_bg_icon = 'bg-blue-50 text-blue-600 border border-blue-200/60 shadow-blue-500/10' %}
+                            {% set sport_bar = 'bg-blue-600' %}
+                            
+                            {% if 'Baloncesto' in d.nombre or 'Básquet' in d.nombre %}
+                                {% set sport_card_class = 'sport-card-basquet' %}
+                                {% set sport_bg_icon = 'bg-orange-50 text-orange-600 border border-orange-200/60 shadow-orange-500/10' %}
+                                {% set sport_bar = 'bg-orange-500' %}
+                            {% elif 'Voleibol' in d.nombre %}
+                                {% set sport_card_class = 'sport-card-volei' %}
+                                {% set sport_bg_icon = 'bg-purple-50 text-purple-600 border border-purple-200/60 shadow-purple-500/10' %}
+                                {% set sport_bar = 'bg-purple-600' %}
+                            {% elif 'Kikimbol' in d.nombre %}
+                                {% set sport_card_class = 'sport-card-kikim' %}
+                                {% set sport_bg_icon = 'bg-emerald-50 text-emerald-600 border border-emerald-200/60 shadow-emerald-500/10' %}
+                                {% set sport_bar = 'bg-emerald-600' %}
+                            {% elif 'Atletismo' in d.nombre %}
+                                {% set sport_card_class = 'sport-card-atlet' %}
+                                {% set sport_bg_icon = 'bg-rose-50 text-rose-600 border border-rose-200/60 shadow-rose-500/10' %}
+                                {% set sport_bar = 'bg-rose-600' %}
+                            {% endif %}
+
                             <div class="relative">
-                                <input type="radio" id="sport-{{ loop.index }}" name="deporte" value="{{ d.nombre }}" class="sr-only sport-radio peer" required>
+                                <input type="radio" id="sport-{{ loop.index }}" name="deporte" value="{{ d.nombre }}" class="sr-only sport-radio peer" required {% if d.cupos == 0 %}disabled{% endif %}>
                                 <label for="sport-{{ loop.index }}"
-                                       class="sport-card cursor-pointer flex flex-col items-center text-center p-4 rounded-lg border border-slate-200 bg-white hover:border-slate-300 transition-all select-none group">
+                                       class="sport-card {{ sport_card_class }} cursor-pointer flex flex-col items-center text-center p-4 pt-5 rounded-2xl bg-white select-none group h-full justify-between {% if d.cupos == 0 %}opacity-50 cursor-not-allowed{% endif %}">
                                     
-                                    <!-- Ícono SVG representativo de cada deporte -->
-                                    <span class="w-11 h-11 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center mb-2.5 group-hover:bg-navy-50 group-hover:text-navy-700 transition-colors">
-                                        {% if 'Fútbol' in d.nombre or 'Futbol' in d.nombre %}
-                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                                            <circle cx="12" cy="12" r="10"/>
-                                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                                            <path d="M2 12h20"/>
-                                        </svg>
-                                        {% elif 'Baloncesto' in d.nombre or 'Básquet' in d.nombre or 'Basquet' in d.nombre %}
-                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                                            <circle cx="12" cy="12" r="10"/>
-                                            <path d="M12 2v20"/>
-                                            <path d="M2 12c2.8-3.2 6.5-5 10-5s7.2 1.8 10 5"/>
-                                            <path d="M2 12c2.8 3.2 6.5 5 10 5s7.2-1.8 10-5"/>
-                                        </svg>
-                                        {% elif 'Voleibol' in d.nombre %}
-                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                                            <circle cx="12" cy="12" r="10"/>
-                                            <path d="M12 2C9 6.5 8 11 9 16"/>
-                                            <path d="M12 2c3 4.5 4 9 3 14"/>
-                                            <path d="M2.5 8.5c5-.5 10 1 14 4"/>
-                                            <path d="M21.5 8.5c-5-.5-10 1-14 4"/>
-                                        </svg>
-                                        {% elif 'Kikimbol' in d.nombre or 'Kickingball' in d.nombre %}
-                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                                            <circle cx="12" cy="12" r="10"/>
-                                            <path d="M8 8c2 2 6 2 8 0"/>
-                                            <path d="M8 16c2-2 6-2 8 0"/>
-                                        </svg>
-                                        {% elif 'Atletismo' in d.nombre %}
-                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                                            <circle cx="17" cy="4" r="2"/>
-                                            <path d="M15.59 13.51l-2.17-2.17-4.17 5.66h-3.5l4-6.5 2.83-1.17 1-3.33"/>
-                                            <path d="M9.83 17l-2.83 4"/>
-                                            <path d="M15.59 13.51L18 17h3"/>
-                                        </svg>
-                                        {% else %}
-                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                                            <path d="M12 15l-2 5h4l-2-5z"/>
-                                            <circle cx="12" cy="8" r="6"/>
-                                            <path d="M12 2v2"/>
-                                            <path d="M9 4.5l3 3.5 3-3.5"/>
-                                        </svg>
-                                        {% endif %}
-                                    </span>
-
-                                    <!-- Nombre Deporte -->
-                                    <span class="text-xs font-bold text-slate-800 leading-tight">{{ d.nombre }}</span>
-
-                                    <!-- Cupos Badge -->
-                                    <span class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold
-                                        {% if d.cupos > 10 %} bg-emerald-50 text-emerald-700 border border-emerald-200
-                                        {% elif d.cupos > 0 %} bg-amber-50 text-amber-700 border border-amber-200
-                                        {% else %} bg-rose-50 text-rose-700 border border-rose-200 {% endif %}">
-                                        <span class="w-1.5 h-1.5 rounded-full {% if d.cupos > 10 %}bg-emerald-500{% elif d.cupos > 0 %}bg-amber-500{% else %}bg-rose-500{% endif %}"></span>
-                                        {{ d.cupos }} cupos
-                                    </span>
-
-                                    <!-- Indicador de Selección -->
-                                    <div class="check-indicator mt-3 w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center transition-all">
-                                        <svg class="w-3 h-3 text-transparent" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                    <!-- Checkmark Táctil Superior Derecho (Estilo Apple) -->
+                                    <div class="check-badge absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center transition-all opacity-0 scale-75 group-hover:opacity-40">
+                                        <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                                         </svg>
+                                    </div>
+
+                                    <div class="w-full flex flex-col items-center">
+                                        <!-- Cápsula Ampliada y Vibrante con Ícono Deportivo Preciso -->
+                                        <div class="w-14 h-14 rounded-2xl {{ sport_bg_icon }} shadow-md flex items-center justify-center mb-3.5 group-hover:scale-105 transition-transform">
+                                            {% if 'Fútbol' in d.nombre or 'Futbol' in d.nombre %}
+                                            <!-- Balón de Fútbol con Pentágonos Cladisticos -->
+                                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="12" r="10" />
+                                                <polygon points="12,7 16,10 14.5,15 9.5,15 8,10" fill="currentColor" fill-opacity="0.2" />
+                                                <line x1="12" y1="2" x2="12" y2="7" />
+                                                <line x1="21.5" y1="8.5" x2="16" y2="10" />
+                                                <line x1="18.5" y1="18" x2="14.5" y2="15" />
+                                                <line x1="5.5" y1="18" x2="9.5" y2="15" />
+                                                <line x1="2.5" y1="8.5" x2="8" y2="10" />
+                                            </svg>
+                                            {% elif 'Baloncesto' in d.nombre or 'Básquet' in d.nombre or 'Basquet' in d.nombre %}
+                                            <!-- Balón de Baloncesto con Líneas Curvas Clásicas -->
+                                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="12" r="10" />
+                                                <line x1="2" y1="12" x2="22" y2="12" />
+                                                <line x1="12" y1="2" x2="12" y2="22" />
+                                                <path d="M4.93 4.93C7.5 7.5 9 10 9 12s-1.5 4.5-4.07 7.07" />
+                                                <path d="M19.07 4.93C16.5 7.5 15 10 15 12s1.5 4.5 4.07 7.07" />
+                                            </svg>
+                                            {% elif 'Voleibol' in d.nombre %}
+                                            <!-- Balón de Voleibol con Paneles Curvos Tripartitos -->
+                                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="12" r="10" />
+                                                <path d="M12 12a14.5 14.5 0 0 0 7.5-6.5" />
+                                                <path d="M12 12a14.5 14.5 0 0 1-7.5-6.5" />
+                                                <path d="M12 12a14.5 14.5 0 0 0 0 9.8" />
+                                                <path d="M7 3.5a14 14 0 0 0-4 8.5" />
+                                                <path d="M17 3.5a14 14 0 0 1 4 8.5" />
+                                                <path d="M6.5 19.5a14 14 0 0 0 11 0" />
+                                            </svg>
+                                            {% elif 'Kikimbol' in d.nombre or 'Kickingball' in d.nombre %}
+                                            <!-- Kikimbol Dinámico: Pelota en vuelo con impacto de pateo -->
+                                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="15.5" cy="8.5" r="5.5" />
+                                                <path d="M12.5 7c1.5 1 2.8 1 4.5 0" />
+                                                <path d="M13.5 10.5c1.2-.7 2.2-.7 3.5 0" />
+                                                <!-- Botín deportivo pateando -->
+                                                <path d="M2.5 17h5l3-3 3 1.5-1.5 3.5H2.5v-2z" fill="currentColor" fill-opacity="0.2" />
+                                                <path d="M2.5 19h8.5l1.5-3.5-3-1.5-3 3H2.5" />
+                                                <!-- Estela de velocidad -->
+                                                <line x1="8.5" y1="8" x2="6" y2="8.5" />
+                                                <line x1="9.5" y1="5.5" x2="7.5" y2="6" />
+                                            </svg>
+                                            {% elif 'Atletismo' in d.nombre %}
+                                            <!-- Silueta Estilizada de Corredor / Velocista -->
+                                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="16" cy="4" r="2.2" fill="currentColor" fill-opacity="0.2" />
+                                                <path d="M7 11.5l3-2.5 4.5 1.5 3-3" />
+                                                <path d="M12.5 9l-2 5 3.5 3 4-1" />
+                                                <path d="M10.5 14L7 17.5l-4-.5" />
+                                                <path d="M14 17l1.5 4.5" />
+                                            </svg>
+                                            {% else %}
+                                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                <path d="M12 15l-2 5h4l-2-5z"/>
+                                                <circle cx="12" cy="8" r="6"/>
+                                                <path d="M12 2v2"/>
+                                            </svg>
+                                            {% endif %}
+                                        </div>
+
+                                        <!-- Nombre Deporte -->
+                                        <span class="text-xs font-black text-slate-900 leading-tight block mb-2">{{ d.nombre }}</span>
+
+                                        <!-- Mini Barra Visual de Cupos -->
+                                        <div class="w-full bg-slate-100 rounded-full h-1.5 mb-2 overflow-hidden">
+                                            <div class="{{ sport_bar }} h-1.5 rounded-full transition-all duration-500" style="width: {{ [((d.inscritos / d.total_cupos) * 100)|round|int, 100]|min }}%"></div>
+                                        </div>
+
+                                        <!-- Cupos Badge -->
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold
+                                            {% if d.cupos > 10 %} bg-emerald-50 text-emerald-700 border border-emerald-200
+                                            {% elif d.cupos > 0 %} bg-amber-50 text-amber-700 border border-amber-200
+                                            {% else %} bg-rose-50 text-rose-700 border border-rose-200 {% endif %}">
+                                            <span class="w-1.5 h-1.5 rounded-full {% if d.cupos > 10 %}bg-emerald-500{% elif d.cupos > 0 %}bg-amber-500{% else %}bg-rose-500{% endif %}"></span>
+                                            {{ d.cupos }} cupos
+                                        </span>
                                     </div>
                                 </label>
                             </div>
@@ -357,16 +458,17 @@
                         </div>
                     </div>
 
-                    <!-- Botón de Envío Institucional -->
+                    <!-- Botón de Envío Institucional con Brillo Azul Eléctrico -->
                     <div class="pt-2">
                         <button type="submit" id="btn-submit-inscription"
-                                class="w-full py-3.5 rounded-lg font-bold text-white text-sm bg-navy-800 hover:bg-navy-900 shadow-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                {% if not inscripciones_abiertas %}disabled{% endif %}
+                                class="w-full py-3.5 rounded-2xl font-black text-white text-sm bg-gradient-to-r from-[#0F5298] via-[#2563EB] to-[#0EA5E9] hover:opacity-95 shadow-lg shadow-blue-600/25 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                             </svg>
-                            <span>Completar Inscripción Oficial</span>
+                            <span>{% if inscripciones_abiertas %}Completar Inscripción Oficial{% else %}Inscripciones Cerradas Temporalmente{% endif %}</span>
                         </button>
-                        <p class="text-center text-[11px] text-slate-400 mt-2">
+                        <p class="text-center text-[11px] text-slate-400 mt-2.5 font-medium">
                             Al enviar este formulario, el alumno formaliza su inscripción en la Semana Deportiva 2026.
                         </p>
                     </div>
@@ -376,24 +478,23 @@
 
         <!-- ═══════════════ SECCIÓN 2: CUADRÍCULA DEL CRONOGRAMA PÚBLICO ═══════════════ -->
         <section class="max-w-6xl mx-auto px-4 sm:px-6 mb-16 hidden" id="vista-cronograma">
-            <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 sm:p-8">
+            <div class="card-elevated p-6 sm:p-9">
                 
                 {% if not cronograma_publicado %}
                 <!-- ESTADO OCULTO: HORARIO EN ESTRUCTURACIÓN -->
                 <div class="py-12 px-4 text-center max-w-lg mx-auto animate-fadeIn">
-                    <div class="w-14 h-14 mx-auto mb-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center shadow-sm">
-                        <!-- SVG Calendario / Reloj -->
-                        <svg class="w-7 h-7 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shadow-xs">
+                        <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
 
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 mb-3 shadow-sm">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 mb-3 shadow-xs">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                         Estado: Borrador en Preparación
                     </span>
 
-                    <h3 class="text-xl font-extrabold text-slate-900 tracking-tight mb-2">
+                    <h3 class="text-2xl font-black text-[#0B1F3A] tracking-tight mb-2">
                         Horario en estructuración
                     </h3>
 
@@ -401,14 +502,14 @@
                         Pronto publicaremos los encuentros oficiales. La Coordinación de Educación Física y Deporte se encuentra consolidando las secciones inscritas para asignar las canchas y bloques horarios definitivos.
                     </p>
 
-                    <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 text-left space-y-2 mb-6">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 text-left space-y-2 mb-6">
                         <div class="flex items-center gap-2 text-slate-800 font-bold">
-                            <svg class="w-4 h-4 text-navy-800 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 text-[#0F5298] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             <span>Franjas Horarias Oficiales</span>
                         </div>
-                        <ul class="text-[11px] text-slate-500 space-y-1 pl-6 list-disc">
+                        <ul class="text-[11px] text-slate-500 space-y-1 pl-6 list-disc font-medium">
                             <li><strong>Primaria:</strong> 07:45 AM - 10:30 AM (Lunes a Viernes).</li>
                             <li><strong>Receso Institucional:</strong> 10:30 AM - 11:00 AM.</li>
                             <li><strong>Bachillerato:</strong> 11:00 AM - 01:45 PM (Lunes a Viernes).</li>
@@ -416,8 +517,8 @@
                     </div>
 
                     <button onclick="mostrarPestanaPublica('formulario')"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold text-white bg-navy-800 hover:bg-navy-900 transition shadow-sm cursor-pointer active:scale-95">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0F5298] hover:bg-[#2563EB] transition shadow-xs cursor-pointer active:scale-95">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                         </svg>
                         <span>Ir a Ficha de Inscripción</span>
@@ -426,30 +527,29 @@
 
                 {% else %}
                 <!-- ESTADO PUBLICADO: CRONOGRAMA OFICIAL (SOLO LECTURA) -->
-                <!-- Encabezado de Cronograma -->
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
                     <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-lg bg-navy-50 text-navy-800 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <div class="w-10 h-10 rounded-2xl bg-blue-50 text-[#2563EB] flex items-center justify-center shadow-xs">
+                            <svg class="w-5 h-5 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <h2 class="text-lg font-bold text-slate-900 tracking-tight">
+                                <h2 class="text-xl font-black text-[#0B1F3A] tracking-tight">
                                     Cronograma Oficial de Encuentros
                                 </h2>
                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-subtle"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     Oficial
                                 </span>
                             </div>
-                            <p class="text-xs text-slate-500 mt-0.5">Programación semanal por bloques de Primaria y Bachillerato (Modo informativo).</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Programación semanal por bloques de Primaria y Bachillerato.</p>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-2">
-                        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition shadow-sm cursor-pointer"
+                        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200/80 hover:bg-slate-50 rounded-xl transition shadow-xs cursor-pointer"
                                 title="Imprimir horario o guardar como PDF">
                             <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -461,24 +561,24 @@
 
                 <!-- Leyenda de Bloques -->
                 <div class="flex flex-wrap items-center gap-2.5 mb-5 text-xs">
-                    <span class="text-slate-500 font-semibold">Franjas de la Jornada:</span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]">
+                    <span class="text-slate-500 font-bold">Franjas de la Jornada:</span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[11px]">
                         07:45 AM - 10:30 AM: Primaria
                     </span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 border border-slate-300 text-slate-700 font-bold text-[11px]">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 font-bold text-[11px]">
                         10:30 AM - 11:00 AM: Receso
                     </span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold text-[11px]">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-purple-50 border border-purple-200 text-purple-800 font-bold text-[11px]">
                         11:00 AM - 01:45 PM: Bachillerato
                     </span>
                 </div>
 
                 <!-- Cuadrícula Semanal del Horario (SOLO LECTURA) -->
-                <div class="border border-slate-200 rounded-lg overflow-hidden timetable-container shadow-sm">
+                <div class="timetable-container shadow-xs">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse timetable-grid min-w-[850px]">
                             <thead>
-                                <tr class="bg-slate-50 text-slate-700 font-extrabold uppercase tracking-wider text-[11px] border-b border-slate-300">
+                                <tr class="bg-slate-50/90 text-slate-700 font-black uppercase tracking-wider text-[11px] border-b border-slate-300">
                                     <th class="py-3 px-3 w-[160px] border-r border-slate-200 text-center">
                                         Bloque Horario
                                     </th>
@@ -494,7 +594,7 @@
                                 <tr class="transition-colors hover:bg-slate-50/50 
                                     {% if fila.etapa == 'Primaria' %}bg-blue-50/20
                                     {% elif fila.etapa == 'Receso' %}bg-slate-100/60
-                                    {% elif fila.etapa == 'Bachillerato' %}bg-indigo-50/20
+                                    {% elif fila.etapa == 'Bachillerato' %}bg-purple-50/20
                                     {% endif %}">
                                     
                                     <!-- Celda Bloque Horario -->
@@ -507,10 +607,10 @@
                                         </div>
                                         {% if fila.badge %}
                                         <div class="mt-1.5">
-                                            <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold leading-tight
+                                            <span class="inline-block px-2 py-0.5 rounded-md text-[9px] font-bold leading-tight
                                                 {% if fila.etapa == 'Primaria' %}bg-blue-100 text-blue-800 border border-blue-200
                                                 {% elif fila.etapa == 'Receso' %}bg-slate-200 text-slate-700 border border-slate-300
-                                                {% elif fila.etapa == 'Bachillerato' %}bg-indigo-100 text-indigo-800 border border-indigo-200
+                                                {% elif fila.etapa == 'Bachillerato' %}bg-purple-100 text-purple-800 border border-purple-200
                                                 {% else %}bg-slate-200 text-slate-700{% endif %}">
                                                 {{ fila.etapa }}
                                             </span>
@@ -525,15 +625,16 @@
                                         {% if partidos %}
                                             <div class="space-y-2">
                                                 {% for p in partidos %}
-                                                <div class="bg-white border {% if p.estado == 'finalizado' and p.ganador %}border-emerald-300 bg-emerald-50/20{% else %}border-slate-200{% endif %} rounded-lg p-2.5 shadow-sm">
+                                                <div class="bg-white border {% if p.estado == 'finalizado' and p.ganador %}border-emerald-300 bg-emerald-50/20{% else %}border-slate-200/90{% endif %} rounded-2xl p-2.5 shadow-xs timetable-card">
                                                     
-                                                    <!-- Disciplina + Fase -->
+                                                    <!-- Disciplina + Fase con color vivo -->
                                                     <div class="mb-1 flex flex-wrap items-center gap-1.5">
-                                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold
-                                                            {% if 'Fútbol' in p.disciplina or 'Futbol' in p.disciplina %}bg-emerald-50 text-emerald-700 border border-emerald-200
-                                                            {% elif 'Baloncesto' in p.disciplina %}bg-amber-50 text-amber-700 border border-amber-200
-                                                            {% elif 'Voleibol' in p.disciplina %}bg-blue-50 text-blue-700 border border-blue-200
-                                                            {% elif 'Kikimbol' in p.disciplina or 'Kickingball' in p.disciplina %}bg-purple-50 text-purple-700 border border-purple-200
+                                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black tracking-wide
+                                                            {% if 'Fútbol' in p.disciplina or 'Futbol' in p.disciplina %}bg-blue-50 text-blue-700 border border-blue-200
+                                                            {% elif 'Baloncesto' in p.disciplina %}bg-orange-50 text-orange-700 border border-orange-200
+                                                            {% elif 'Voleibol' in p.disciplina %}bg-purple-50 text-purple-700 border border-purple-200
+                                                            {% elif 'Kikimbol' in p.disciplina or 'Kickingball' in p.disciplina %}bg-emerald-50 text-emerald-700 border border-emerald-200
+                                                            {% elif 'Atletismo' in p.disciplina %}bg-rose-50 text-rose-700 border border-rose-200
                                                             {% else %}bg-slate-100 text-slate-800 border border-slate-200{% endif %}">
                                                             {{ p.disciplina }}
                                                         </span>
@@ -561,7 +662,7 @@
                                                     <!-- Estado / Ganador -->
                                                     {% if p.estado == 'finalizado' and p.ganador %}
                                                     <div class="mt-2 pt-1.5 border-t border-emerald-100">
-                                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                                                             <svg class="w-3 h-3 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                                                             </svg>
@@ -599,18 +700,19 @@
     </main>
 
     <!-- ═══════════════ FOOTER INSTITUCIONAL ═══════════════ -->
-    <footer class="bg-white border-t border-slate-200 py-8 px-4 no-print mt-auto">
+    <footer class="bg-white/80 border-t border-slate-200/80 py-8 px-4 no-print mt-auto">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <div class="flex items-center gap-2">
-                <div class="w-6 h-6 rounded bg-navy-800 text-white flex items-center justify-center text-[10px] font-bold">
-                    T
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-white p-1 border border-slate-200 shrink-0 flex items-center justify-center shadow-xs">
+                    <img src="{{ url_for('static', filename='logo_teresiano.jpg') }}" alt="Escudo Colegio Teresiano"
+                         class="w-full h-full object-contain">
                 </div>
                 <span class="font-semibold text-slate-700">U.E.P. Teresiano La Castellana — Coordinación de Educación Física y Deporte</span>
             </div>
-            <div class="flex items-center gap-4 text-slate-500">
-                <a href="/login" class="hover:text-navy-800 font-medium transition">Acceso Docente</a>
+            <div class="flex items-center gap-4 text-slate-500 font-medium">
+                <a href="/login" class="hover:text-[#0F5298] font-bold text-[#0F5298] transition">Acceso Docente</a>
                 <span class="text-slate-300">•</span>
-                <span>Noviembre 2026</span>
+                <span>Edición 2026</span>
                 <span class="text-slate-300">•</span>
                 <span>Caracas, Venezuela</span>
             </div>
@@ -629,21 +731,40 @@
                 if (secForm) secForm.classList.remove('hidden');
                 if (secCrono) secCrono.classList.add('hidden');
                 if (btnForm) {
-                    btnForm.className = "flex-1 py-2 px-4 rounded-md text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-slate-900 text-white shadow-sm cursor-pointer";
+                    btnForm.className = "flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black transition-all duration-300 flex items-center justify-center gap-2 bg-white text-[#0F5298] shadow-md border border-slate-200/60 cursor-pointer";
                 }
                 if (btnCrono) {
-                    btnCrono.className = "flex-1 py-2 px-4 rounded-md text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer";
+                    btnCrono.className = "flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer";
                 }
             } else {
                 if (secForm) secForm.classList.add('hidden');
                 if (secCrono) secCrono.classList.remove('hidden');
                 if (btnCrono) {
-                    btnCrono.className = "flex-1 py-2 px-4 rounded-md text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-slate-900 text-white shadow-sm cursor-pointer";
+                    btnCrono.className = "flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black transition-all duration-300 flex items-center justify-center gap-2 bg-white text-[#0F5298] shadow-md border border-slate-200/60 cursor-pointer";
                 }
                 if (btnForm) {
-                    btnForm.className = "flex-1 py-2 px-4 rounded-md text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer";
+                    btnForm.className = "flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer";
                 }
             }
+        }
+
+        // Anti doble-envío en el formulario de inscripción
+        const formInscripcion = document.getElementById('inscription-form');
+        if (formInscripcion) {
+            formInscripcion.addEventListener('submit', function() {
+                const btn = document.getElementById('btn-submit-inscription');
+                if (btn && !btn.disabled) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-75', 'cursor-wait');
+                    btn.innerHTML = `
+                        <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span>Procesando Inscripción...</span>
+                    `;
+                }
+            });
         }
 
         // Auto-desvanecer notificaciones flash flotantes
